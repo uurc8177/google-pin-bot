@@ -99,9 +99,15 @@ export function toHtml(pins, title = 'Pinlerim') {
 const pins = ${JSON.stringify(data).replace(/</g, '\\u003c')};
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const map = L.map('map');
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-  maxZoom: 19, attribution: '&copy; OpenStreetMap katkıda bulunanlar'
+// Not: tile.openstreetmap.org, dosyadan (file://) açılan sayfaları engelliyor (403); bu yüzden CARTO ve Esri kullanılıyor.
+const harita = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+  maxZoom: 20, subdomains: 'abcd',
+  attribution: '&copy; OpenStreetMap katkıda bulunanlar &copy; CARTO'
 }).addTo(map);
+const uydu = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+  maxZoom: 19, attribution: 'Görüntü &copy; Esri, Maxar, Earthstar Geographics'
+});
+L.control.layers({ 'Harita': harita, 'Uydu': uydu }, null, { position: 'topleft' }).addTo(map);
 const group = L.featureGroup().addTo(map);
 for (const p of pins) {
   L.circleMarker([p.lat, p.lng], { radius: 9, color: '#fff', weight: 2, fillColor: p.renk, fillOpacity: 1 })
